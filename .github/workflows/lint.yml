@@ -1,0 +1,23 @@
+name: Lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  hugo-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup Hugo
+        uses: peaceiris/actions-hugo@v3
+        with:
+          hugo-version: "0.128.0"
+          extended: true
+      - name: Build site (same version as deploy workflow)
+        run: hugo --minify -d "$RUNNER_TEMP/public"
+      - name: Verify key outputs
+        run: |
+          test -s "$RUNNER_TEMP/public/index.html"
+          test -s "$RUNNER_TEMP/public/generator/index.html"
